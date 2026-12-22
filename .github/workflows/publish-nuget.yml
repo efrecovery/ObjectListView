@@ -1,0 +1,94 @@
+name: Publish NuGet package
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack and verify only, do not push
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.merged == true
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build library
+        run: dotnet build "ObjectListView/ObjectListView.csproj" -c Release -p:RunPostBuildEvent=Never
+
+      - name: Pack
+        shell: pwsh
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          $notes = @($env:PR_TITLE, $env:PR_BODY) |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+            ForEach-Object { $_.Trim() }
+          if (-not $notes) {
+            if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+              $notes = @('Dry run pack, not published.')
+            } else {
+              throw 'Merged PR has no title or body for release notes.'
+            }
+          }
+          $env:PackageReleaseNotes = $notes -join "`n`n"
+          dotnet pack "ObjectListView/ObjectListView.csproj" -c Release --no-build -o artifacts -p:RunPostBuildEvent=Never
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet pack failed.' }
+
+      - name: Verify package
+        shell: pwsh
+        run: |
+          $pkgs = @(Get-ChildItem artifacts/*.nupkg)
+          if ($pkgs.Count -ne 1) { throw "Expected exactly 1 .nupkg, found $($pkgs.Count)." }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($pkgs[0].FullName)
+          try {
+            $names = @($zip.Entries | ForEach-Object { $_.FullName })
+            $entry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+            if (-not $entry) { throw 'No .nuspec in package.' }
+            $reader = New-Object System.IO.StreamReader($entry.Open())
+            [xml]$nuspec = $reader.ReadToEnd()
+            $reader.Close()
+          } finally { $zip.Dispose() }
+          $meta = $nuspec.package.metadata
+          if ($meta.id -ne 'EFR.ObjectListView') { throw "Package id '$($meta.id)' is not EFR.ObjectListView." }
+          if ([string]::IsNullOrWhiteSpace($meta.description)) { throw 'Package description is empty.' }
+          if ([string]::IsNullOrWhiteSpace($meta.releaseNotes)) { throw 'Package releaseNotes is empty.' }
+          if ($meta.description -match "What's new") { throw 'Release notes leaked into description.' }
+          if ($names -notcontains 'lib/net472/ObjectListView.dll') { throw 'net472 ObjectListView.dll missing from package.' }
+          if (-not ($names | Where-Object { $_ -like 'lib/net7.0-windows*/ObjectListView.dll' })) { throw 'net7.0-windows ObjectListView.dll missing from package.' }
+          if ($names -notcontains 'COPYING') { throw 'COPYING license file missing from package.' }
+          Write-Host "Verified $($meta.id) $($meta.version)"
+
+      - name: Push
+        if: >-
+          github.event_name == 'pull_request' ||
+          inputs.dry_run == false
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $pkgs = @(Get-ChildItem artifacts/*.nupkg)
+          if ($pkgs.Count -ne 1) { throw "Expected exactly 1 nupkg, found $($pkgs.Count)." }
+          dotnet nuget push $pkgs[0].FullName --source https://nuget.pkg.github.com/efrecovery/index.json --api-key $env:GITHUB_TOKEN --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet nuget push failed.' }
