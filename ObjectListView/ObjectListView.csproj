@@ -17,6 +17,10 @@
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>olv-keyfile.snk</AssemblyOriginatorKeyFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Resources.resx holds Bitmap (non-string) entries. The .NET SDK MSBuild
+         can only embed those preserialized (MSB3823), which needs
+         System.Resources.Extensions at runtime on net472 (MSB3822). -->
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- Package metadata. PackageDescription must match repo About exactly. -->
     <PackageId>EFR.ObjectListView</PackageId>
@@ -44,6 +48,10 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+    <!-- Runtime reader for the preserialized Bitmap resources; net7.0-windows
+         gets this from the shared framework. Propagates to net472 consumers
+         as a nuspec dependency. -->
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
   </ItemGroup>
 
   <!-- Duplicate legacy copies: ObjectListView2015.csproj compiles DragDrop\*.cs
