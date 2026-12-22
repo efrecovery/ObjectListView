@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net472;net7.0-windows</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <AssemblyName>ObjectListView</AssemblyName>
+    <RootNamespace>BrightIdeasSoftware</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <!-- Stable assembly identity matching the 2.9.2 EFR build consumers reference today.
+         Package/File version carry the date scheme used by the other EFR packages. -->
+    <AssemblyVersion>2.9.2.0</AssemblyVersion>
+    <FileVersion>2.9.$([System.DateTime]::UtcNow.Date.Subtract($([System.DateTime]::Parse("2000-01-01"))).TotalDays).$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.TimeOfDay.TotalMinutes), 1.32))))</FileVersion>
+    <Version>2.9.$([System.DateTime]::UtcNow.Date.Subtract($([System.DateTime]::Parse("2000-01-01"))).TotalDays).$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.TimeOfDay.TotalMinutes), 1.32))))</Version>
+    <Company>Bright Ideas Software</Company>
+    <Authors>Rob Platt</Authors>
+    <Copyright>Copyright 2006-2016 Bright Ideas Software</Copyright>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>olv-keyfile.snk</AssemblyOriginatorKeyFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Package metadata. PackageDescription must match repo About exactly. -->
+    <PackageId>EFR.ObjectListView</PackageId>
+    <Title>ObjectListView (EFR)</Title>
+    <PackageDescription>C# Windows Forms ObjectListView fork for EF Recovery, a data-bound ListView wrapper with grouping, filtering, and tree support, including the auto-select fix.</PackageDescription>
+    <PackageTags>efr;winforms;listview;objectlistview;controls</PackageTags>
+    <RepositoryUrl>https://github.com/efrecovery/ObjectListView</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/efrecovery/ObjectListView</PackageProjectUrl>
+    <PackageLicenseFile>COPYING</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <!-- .NET Framework references, matching ObjectListView2015.csproj minus
+       System.configuration (unused). System.Design is design-time only. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="Accessibility" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Design" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+
+  <!-- Duplicate legacy copies: ObjectListView2015.csproj compiles DragDrop\*.cs
+       and excludes these Implementation copies. SDK globbing would include both
+       and fail with duplicate types, so exclude them explicitly. -->
+  <ItemGroup>
+    <Compile Remove="Implementation\DragSource.cs" />
+    <Compile Remove="Implementation\DropSink.cs" />
+  </ItemGroup>
+
+  <!-- Preserve legacy embedded resource logical names. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <LogicalName>BrightIdeasSoftware.Properties.Resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Utilities\ColumnSelectionForm.resx">
+      <LogicalName>BrightIdeasSoftware.Utilities.ColumnSelectionForm</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\COPYING" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>
