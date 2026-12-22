@@ -36,6 +36,11 @@
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- SaveState/RestoreState serialize ObjectListViewState with
+         BinaryFormatter (legacy state format, byte arrays consumers may
+         already have stored). SYSLIB0011 flags that on net7; suppress
+         only there. Replacing the format is a separate breaking change. -->
+    <NoWarn>$(NoWarn);SYSLIB0011</NoWarn>
   </PropertyGroup>
 
   <!-- .NET Framework references, matching ObjectListView2015.csproj minus
