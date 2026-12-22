@@ -1,0 +1,80 @@
+name: PR build
+
+on:
+  pull_request:
+    branches: [master, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Check About matches package description
+        shell: pwsh
+        env:
+          REPO_ABOUT: ${{ github.event.repository.description }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:REPO_ABOUT)) { throw 'Repository About description is empty.' }
+          [xml]$project = Get-Content "ObjectListView/ObjectListView.csproj"
+          $desc = $project.Project.PropertyGroup.PackageDescription |
+            Where-Object { $_ } | Select-Object -First 1
+          if ($desc -ne $env:REPO_ABOUT) {
+            throw "PackageDescription does not match repo About.`nProject: $desc`nAbout: $env:REPO_ABOUT"
+          }
+
+      - name: Build library
+        run: dotnet build "ObjectListView/ObjectListView.csproj" -c Release -p:RunPostBuildEvent=Never
+
+      # Legacy NUnit tests under Tests/ target .NET Framework-era projects and
+      # are not run in CI. Gate is build (net472 + net7.0-windows), dry pack,
+      # nuspec verification, and About check.
+      - name: Dry pack
+        shell: pwsh
+        run: |
+          $env:PackageReleaseNotes = 'PR dry pack, not published.'
+          dotnet pack "ObjectListView/ObjectListView.csproj" -c Release --no-build -o artifacts -p:RunPostBuildEvent=Never
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet pack failed.' }
+
+      - name: Verify package
+        shell: pwsh
+        run: |
+          $pkgs = @(Get-ChildItem artifacts/*.nupkg)
+          if ($pkgs.Count -ne 1) { throw "Expected exactly 1 .nupkg, found $($pkgs.Count)." }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($pkgs[0].FullName)
+          try {
+            $names = @($zip.Entries | ForEach-Object { $_.FullName })
+            $entry = $zip.Entries | Where-Object { $_.FullName -like '*.nuspec' } | Select-Object -First 1
+            if (-not $entry) { throw 'No .nuspec in package.' }
+            $reader = New-Object System.IO.StreamReader($entry.Open())
+            [xml]$nuspec = $reader.ReadToEnd()
+            $reader.Close()
+          } finally { $zip.Dispose() }
+          $meta = $nuspec.package.metadata
+          if ($meta.id -ne 'EFR.ObjectListView') { throw "Package id '$($meta.id)' is not EFR.ObjectListView." }
+          if ($meta.description -ne 'C# Windows Forms ObjectListView fork for EF Recovery, a data-bound ListView wrapper with grouping, filtering, and tree support, including the auto-select fix.') { throw 'Package description does not match About text.' }
+          if ([string]::IsNullOrWhiteSpace($meta.releaseNotes)) { throw 'Package releaseNotes is empty.' }
+          if ($names -notcontains 'lib/net472/ObjectListView.dll') { throw 'net472 ObjectListView.dll missing from package.' }
+          if (-not ($names | Where-Object { $_ -like 'lib/net7.0-windows*/ObjectListView.dll' })) { throw 'net7.0-windows ObjectListView.dll missing from package.' }
+          if ($names -notcontains 'COPYING') { throw 'COPYING license file missing from package.' }
+          Write-Host "Verified $($meta.id) $($meta.version)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dry-pack
+          path: artifacts/*.nupkg
