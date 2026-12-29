@@ -1093,7 +1093,8 @@ namespace BrightIdeasSoftware
         /// Gets the control that is currently being used for editing a cell.
         /// </summary>
         /// <remarks>This will obviously be null if no cell is being edited.</remarks>
-        [Browsable(false)]
+        [Browsable(false),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Control CellEditor {
             get {
                 return this.cellEditor;
@@ -1211,6 +1212,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Should this list show checkboxes?
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public new bool CheckBoxes {
             get { return base.CheckBoxes; }
             set {
@@ -3142,6 +3144,7 @@ namespace BrightIdeasSoftware
         /// as this will work:
         /// <code>listView1.SmallImageList = listView1.SmallImageList;</code></para>
         /// </remarks>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public new ImageList SmallImageList {
             get { return this.shadowedImageList; }
             set {
