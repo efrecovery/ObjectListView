@@ -76,7 +76,7 @@ jobs:
           if ($meta.id -ne 'EFR.ObjectListView') { throw "Package id '$($meta.id)' is not EFR.ObjectListView." }
           if ([string]::IsNullOrWhiteSpace($meta.description)) { throw 'Package description is empty.' }
           if ([string]::IsNullOrWhiteSpace($meta.releaseNotes)) { throw 'Package releaseNotes is empty.' }
-          if ($meta.description -match "What's new") { throw 'Release notes leaked into description.' }
+          if ($meta.description -notmatch "What's new in this version") { throw "Package description is missing 'What's new in this version'." }
           if ($names -notcontains 'lib/net472/ObjectListView.dll') { throw 'net472 ObjectListView.dll missing from package.' }
           if (-not ($names | Where-Object { $_ -like 'lib/net7.0-windows*/ObjectListView.dll' })) { throw 'net7.0-windows ObjectListView.dll missing from package.' }
           if ($names -notcontains 'COPYING') { throw 'COPYING license file missing from package.' }
