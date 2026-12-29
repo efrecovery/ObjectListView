@@ -288,6 +288,8 @@ namespace BrightIdeasSoftware
         /// not remember any check box settings made.
         /// </para>
         /// </remarks>
+        [Browsable(false),
+        DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public override IList CheckedObjects {
             get {
                 return base.CheckedObjects;

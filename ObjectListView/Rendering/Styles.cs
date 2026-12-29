@@ -221,7 +221,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to hyperlinks in their normal state?
         /// </summary>
         [Category("Appearance"),
-         Description("How should hyperlinks be drawn")]
+         Description("How should hyperlinks be drawn"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public CellStyle Normal {
             get { return this.normalStyle; }
             set { this.normalStyle = value; }
@@ -232,7 +233,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to hyperlinks when the mouse is over them?
         /// </summary>
         [Category("Appearance"),
-         Description("How should hyperlinks be drawn when the mouse is over them?")]
+         Description("How should hyperlinks be drawn when the mouse is over them?"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public CellStyle Over {
             get { return this.overStyle; }
             set { this.overStyle = value; }
@@ -243,7 +245,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to hyperlinks after they have been clicked?
         /// </summary>
         [Category("Appearance"),
-         Description("How should hyperlinks be drawn after they have been clicked")]
+         Description("How should hyperlinks be drawn after they have been clicked"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public CellStyle Visited {
             get { return this.visitedStyle; }
             set { this.visitedStyle = value; }
@@ -254,7 +257,8 @@ namespace BrightIdeasSoftware
         /// Gets or sets the cursor that should be shown when the mouse is over a hyperlink.
         /// </summary>
         [Category("Appearance"),
-         Description("What cursor should be shown when the mouse is over a link?")]
+         Description("What cursor should be shown when the mouse is over a link?"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public Cursor OverCursor {
             get { return this.overCursor; }
             set { this.overCursor = value; }
@@ -338,7 +342,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to a column header when the mouse is over it?
         /// </summary>
         [Category("Appearance"),
-         Description("How should the header be drawn when the mouse is over it?")]
+         Description("How should the header be drawn when the mouse is over it?"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public HeaderStateStyle Hot {
             get { return this.hotStyle; }
             set { this.hotStyle = value; }
@@ -349,7 +354,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to a column header in its normal state?
         /// </summary>
         [Category("Appearance"),
-         Description("How should a column header normally be drawn")]
+         Description("How should a column header normally be drawn"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public HeaderStateStyle Normal {
             get { return this.normalStyle; }
             set { this.normalStyle = value; }
@@ -360,7 +366,8 @@ namespace BrightIdeasSoftware
         /// What sort of formatting should be applied to a column header when pressed?
         /// </summary>
         [Category("Appearance"),
-         Description("How should a column header be drawn when it is pressed")]
+         Description("How should a column header be drawn when it is pressed"),
+         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public HeaderStateStyle Pressed {
             get { return this.pressedStyle; }
             set { this.pressedStyle = value; }
