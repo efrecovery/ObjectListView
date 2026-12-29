@@ -3390,6 +3390,9 @@ namespace BrightIdeasSoftware {
         /// Should text be rendered using GDI routines? This makes the text look more
         /// like a native List view control.
         /// </summary>
+        [Category("Appearance"),
+         Description("Should text be rendered using GDI routines?"),
+         DefaultValue(true)]
         public override bool UseGdiTextRendering
         {
             get { return base.UseGdiTextRendering; }
@@ -3712,7 +3715,8 @@ namespace BrightIdeasSoftware {
         /// Gets or sets the extra space that surrounds the cell when the SizingMode is TextBounds
         /// </summary>
         [Category("ObjectListView"),
-        Description("The extra space that surrounds the cell when the SizingMode is TextBounds")]
+        Description("The extra space that surrounds the cell when the SizingMode is TextBounds"),
+        DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public Size? ButtonPadding
         {
             get { return this.buttonPadding; }

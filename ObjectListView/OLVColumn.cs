@@ -1262,6 +1262,9 @@ namespace BrightIdeasSoftware {
         /// <remarks>.NET will not allow column 0 to have any alignment except
         /// to the left. We can't change the basic behaviour of the listview,
         /// but when owner drawn, column 0 can now have other alignments.</remarks>
+        [Category("ObjectListView"),
+        Description("The alignment of the contents of the column"),
+        DefaultValue(HorizontalAlignment.Left)]
         new public HorizontalAlignment TextAlign {
             get {
                 return this.textAlign.HasValue ? this.textAlign.Value : base.TextAlign;

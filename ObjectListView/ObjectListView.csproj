@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net472;net7.0-windows</TargetFrameworks>
+    <TargetFrameworks>net472;net481;net7.0-windows;net10.0-windows</TargetFrameworks>
     <OutputType>Library</OutputType>
     <AssemblyName>ObjectListView</AssemblyName>
     <RootNamespace>BrightIdeasSoftware</RootNamespace>
@@ -34,18 +34,20 @@
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows' or '$(TargetFramework)' == 'net10.0-windows'">
     <UseWindowsForms>true</UseWindowsForms>
     <!-- SaveState/RestoreState serialize ObjectListViewState with
          BinaryFormatter (legacy state format, byte arrays consumers may
-         already have stored). SYSLIB0011 flags that on net7; suppress
-         only there. Replacing the format is a separate breaking change. -->
+         already have stored). SYSLIB0011 flags that on net7 and net10; suppress
+         only there. BinaryFormatter throws at runtime on modern .NET,
+         so SaveState/RestoreState is broken on net10.0-windows until
+         the format is replaced, a separate breaking change. -->
     <NoWarn>$(NoWarn);SYSLIB0011</NoWarn>
   </PropertyGroup>
 
   <!-- .NET Framework references, matching ObjectListView2015.csproj minus
        System.configuration (unused). System.Design is design-time only. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472' or '$(TargetFramework)' == 'net481'">
     <Reference Include="Accessibility" />
     <Reference Include="System" />
     <Reference Include="System.Data" />
