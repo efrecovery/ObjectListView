@@ -157,6 +157,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets the value shown by this editor
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         new public int Value {
             get { return Decimal.ToInt32(base.Value); }
             set { base.Value = new Decimal(value); }
@@ -178,6 +179,7 @@ namespace BrightIdeasSoftware
             this.Maximum = 9999999;
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         new public uint Value {
             get { return Decimal.ToUInt32(base.Value); }
             set { base.Value = new Decimal(value); }
@@ -214,6 +216,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets the value shown by this editor
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool? Value {
             get {
                 switch (this.CheckState) {
@@ -234,6 +237,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets how the checkbox will be aligned
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public new HorizontalAlignment TextAlign {
             get {
                 switch (this.CheckAlign) {
@@ -280,6 +284,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets the value shown by this editor
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         new public double Value {
             get { return Convert.ToDouble(base.Value); }
             set { base.Value = Convert.ToDecimal(value); }

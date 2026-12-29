@@ -122,7 +122,8 @@ namespace BrightIdeasSoftware
         /// <see cref="ObjectListView.Reset()"/>.</para>
         /// </remarks>
         [Category("Data"),
-        TypeConverter("System.Windows.Forms.Design.DataSourceConverter, System.Design")]
+        TypeConverter("System.Windows.Forms.Design.DataSourceConverter, System.Design"),
+        DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public virtual Object DataSource
         {
             get { return this.Adapter.DataSource; }
