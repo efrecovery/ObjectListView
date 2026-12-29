@@ -25,7 +25,7 @@
     <!-- Package metadata. PackageDescription must match repo About exactly. -->
     <PackageId>EFR.ObjectListView</PackageId>
     <Title>ObjectListView (EFR)</Title>
-    <PackageDescription>C# Windows Forms ObjectListView fork for EF Recovery, a data-bound ListView wrapper with grouping, filtering, and tree support, including the auto-select fix.</PackageDescription>
+    <PackageDescription>C# Windows Forms ObjectListView fork for EF Recovery, a data-bound ListView wrapper with grouping, filtering, and tree support, including the auto-select fix.&#xA;&#xA;What's new in this version:&#xA;$(PackageReleaseNotes)</PackageDescription>
     <PackageTags>efr;winforms;listview;objectlistview;controls</PackageTags>
     <RepositoryUrl>https://github.com/efrecovery/ObjectListView</RepositoryUrl>
     <PackageProjectUrl>https://github.com/efrecovery/ObjectListView</PackageProjectUrl>
