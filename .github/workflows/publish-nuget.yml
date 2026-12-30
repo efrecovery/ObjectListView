@@ -43,7 +43,11 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          $notes = @($env:PR_TITLE, $env:PR_BODY) |
+          $summary = $null
+          if (-not [string]::IsNullOrWhiteSpace($env:PR_BODY) -and $env:PR_BODY -match '(?ms)^##[ \t]+Summary[ \t]*\r?\n(.*?)(?=^#{1,6}[ \t]|\z)') {
+            $summary = $Matches[1].Trim()
+          }
+          $notes = @($env:PR_TITLE, $summary) |
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
             ForEach-Object { $_.Trim() }
           if (-not $notes) {
